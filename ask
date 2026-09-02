@@ -26,6 +26,11 @@ check_deps() {
         echo "Re-run install.sh from the prompt-cli repo, or install them manually." >&2
         exit 1
     fi
+    if ! python3 -c "import rich" &>/dev/null; then
+        echo "Missing Python package: rich" >&2
+        echo "Re-run install.sh from the prompt-cli repo, or install it manually (pip install --user rich)." >&2
+        exit 1
+    fi
 }
 
 render_markdown() {
