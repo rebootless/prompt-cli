@@ -7,6 +7,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=lib/paths.sh
 source "$SCRIPT_DIR/lib/paths.sh"
+# shellcheck source=lib/ui.sh
+source "$SCRIPT_DIR/lib/ui.sh"
 
 if [[ ! -e "$ASK_PATH" && ! -d "$APP_DIR" && ! -d "$CONFIG_DIR" ]]; then
     echo "Nothing to remove: no ask install found."
@@ -36,7 +38,7 @@ fi
 
 if [[ -d "$CONFIG_DIR" ]]; then
     echo ""
-    echo -e "${RED}$CONFIG_DIR still holds your stored Gemini API key.${NC}"
+    echo -e "${RED}$CONFIG_DIR still holds your stored Gemini API key.${RESET}"
     read -rp "Also delete it? Type 'yes' to confirm: " confirm_key
     if [[ "$confirm_key" == "yes" ]]; then
         rm -rf "$CONFIG_DIR"
