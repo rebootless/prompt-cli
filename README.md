@@ -46,24 +46,20 @@ prompt-cli/
 │   ├── ui.sh      # colors, box-drawing helpers
 │   ├── config.sh  # API key setup/reset
 │   ├── api.sh     # Gemini request + timing
-│   └── render.py  # markdown -> ANSI renderer
+│   └── render.py  # markdown -> ANSI renderer (rich)
 └── README.md
 ```
 
-## Install
+## Quick Install
 
 ```bash
-git clone https://github.com/rebootless/prompt-cli
-cd prompt-cli
-chmod +x install.sh
-./install.sh
-source ~/.bashrc
-ask --setup
+git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x install.sh && ./install.sh && source ~/.bashrc && ask --setup
 ```
 
-`install.sh` installs `python3`, `jq`, `curl` via `apt-get` if missing, copies
-`ask` and `lib/` to `~/.local/lib/prompt-cli/`, symlinks `~/.local/bin/ask`,
-and adds `~/.local/bin` to `PATH` in `.bashrc` (idempotent marker block).
+`install.sh` installs `python3`, `jq`, `curl`, and the `rich` Python package
+via `apt-get` if missing, copies `ask` and `lib/` to `~/.local/lib/prompt-cli/`,
+symlinks `~/.local/bin/ask`, and adds `~/.local/bin` to `PATH` in `.bashrc`
+(idempotent marker block).
 
 ## Getting an API Key
 
@@ -84,11 +80,10 @@ To replace the key later:
 ask --reset
 ```
 
-## Uninstall
+## Quick Uninstall
 
 ```bash
-chmod +x uninstall.sh
-./uninstall.sh
+git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x uninstall.sh && ./uninstall.sh
 ```
 
 Removes the installed files and PATH block. Asks separately before deleting
