@@ -15,6 +15,10 @@ for bin in python3 jq curl; do
     command -v "$bin" &>/dev/null || missing+=("$bin")
 done
 
+if ! python3 -c "import rich" &>/dev/null; then
+    missing+=("python3-rich")
+fi
+
 if (( ${#missing[@]} > 0 )); then
     sudo_cmd=""
     if [[ $EUID -ne 0 ]]; then
