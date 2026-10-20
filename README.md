@@ -6,12 +6,12 @@ Installed as `ask`.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bash](https://img.shields.io/badge/Bash-5.0%2B-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Debian](https://img.shields.io/badge/Debian-Supported-A81D33?logo=debian&logoColor=white)](https://www.debian.org)
-[![Ubuntu](https://img.shields.io/badge/Ubuntu-Supported-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com)
+[![Debian](https://img.shields.io/badge/Debian-12%20%7C%2013-A81D33?logo=debian&logoColor=white)](https://www.debian.org)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com)
 
 ## Why This Exists
 
-A minimal way to query Google Gemini from the terminal without installing Node.js or a full agent.
+A lightweight way to query Google Gemini from the terminal without installing a full agent.
 
 - One command → one answer
 - Free tier via Google AI Studio (no card required to start)
@@ -57,10 +57,7 @@ prompt-cli/
 git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x install.sh && ./install.sh && source ~/.bashrc && ask --setup
 ```
 
-`install.sh` installs `python3`, `jq`, `curl`, and the `rich` Python package
-via `apt-get` if missing, copies `ask` and `lib/` to `~/.local/lib/prompt-cli/`,
-symlinks `~/.local/bin/ask`, and adds `~/.local/bin` to `PATH` in `.bashrc`
-(idempotent marker block).
+The installer sets up dependencies, copies the CLI files to `~/.local/lib/prompt-cli/`, creates a symlink at `~/.local/bin/ask`, and configures `PATH` in `~/.bashrc` using an idempotent marker block.
 
 ## Getting an API Key
 
@@ -73,7 +70,7 @@ symlinks `~/.local/bin/ask`, and adds `~/.local/bin` to `PATH` in `.bashrc`
 ask --setup
 ```
 
-Paste the key when prompted. It is stored at ~/.config/prompt-cli/keys.env with mode 600.
+Paste the key when prompted. It is stored at ~/.config/prompt-cli/keys.env.
 
 To replace the key later:
 
@@ -87,15 +84,12 @@ ask --reset
 git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x uninstall.sh && ./uninstall.sh
 ```
 
-Removes the installed files and PATH block. Asks separately before deleting
-`~/.config/prompt-cli` (your stored API key), since that step is irreversible.
+Removes the installed files and PATH block. Asks separately before deleting `~/.config/prompt-cli` (your stored API key), since that step is irreversible.
 
-## Notes
-
-- API key is stored at `~/.config/prompt-cli/keys.env`, `chmod 600`.
-- `ask` resolves its own real path at runtime, so `lib/` is always found
-  relative to wherever `install.sh` copied it — no hardcoded paths.
-- `prompt` is already taken by oh-my-bash.
+> [!NOTE]
+> - The API key is stored in `~/.config/prompt-cli/keys.env` with `chmod 600` permissions.
+> - `ask` resolves its own real path at runtime, so `lib/` is located relative to the installation directory without hardcoded paths.
+> - `prompt` is already used by oh-my-bash.
 
 ## License
 
