@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/paths.sh
 source "$SCRIPT_DIR/lib/paths.sh"
 
+echo ""
 echo "==> Checking dependencies"
 
 missing=()
@@ -38,6 +39,7 @@ else
     echo "All dependencies already present."
 fi
 
+echo ""
 echo "==> Installing app files"
 
 mkdir -p "$APP_DIR"
@@ -51,6 +53,7 @@ mkdir -p "$INSTALL_DIR"
 ln -sf "$APP_DIR/ask" "$ASK_PATH"
 echo "Linked $ASK_PATH -> $APP_DIR/ask"
 
+echo ""
 echo "==> PATH setup"
 
 if grep -qF "$MARK_START" "$BASHRC" 2>/dev/null; then
@@ -68,7 +71,6 @@ fi
 echo ""
 echo "==> Summary"
 
-echo ""
 echo "Installed:"
 echo "  $ASK_PATH -> $APP_DIR/ask"
 echo "Update PATH (or open a new terminal) with:"

@@ -54,7 +54,7 @@ prompt-cli/
 ## Quick Install
 
 ```bash
-git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x install.sh && ./install.sh && source ~/.bashrc && ask --setup
+rm -rf /tmp/prompt-cli && git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x install.sh && ./install.sh && source ~/.bashrc && ask --setup
 ```
 
 The installer sets up dependencies, copies the CLI files to `~/.local/lib/prompt-cli/`, creates a symlink at `~/.local/bin/ask`, and configures `PATH` in `~/.bashrc` using an idempotent marker block.
@@ -81,7 +81,7 @@ ask --reset
 ## Quick Uninstall
 
 ```bash
-git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x uninstall.sh && ./uninstall.sh
+rm -rf /tmp/prompt-cli && git clone https://github.com/rebootless/prompt-cli /tmp/prompt-cli && cd /tmp/prompt-cli && chmod +x uninstall.sh && ./uninstall.sh
 ```
 
 Removes the installed files and PATH block. Asks separately before deleting `~/.config/prompt-cli` (your stored API key), since that step is irreversible.
