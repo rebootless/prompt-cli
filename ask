@@ -159,6 +159,8 @@ main() {
 
     if [[ "$status" -ne 0 ]]; then
         echo "Connection to Gemini API failed (curl exit code $status)." >&2
+        echo "Stopped at stage: $REPLY_STAGE, after $(elapsed_seconds "$start" "$end")s." >&2
+        [[ -n "$REPLY_ERROR" ]] && echo "$REPLY_ERROR" >&2
         exit 1
     fi
 

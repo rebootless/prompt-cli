@@ -46,30 +46,60 @@ list_models() {
     echo "Use with: ask --model NAME <text>"
 }
 
+# Reads curl's verbose log $1 and sets STAGE to the latest request phase.
+# The log contains the API key: match lines here, never print them as is.
+trace_stage() {
+    local line addr
+    STAGE="resolving host"
+    while IFS= read -r line; do
+        case "$line" in
+            '*   Trying '*)
+                addr="${line#*Trying }"
+                STAGE="connecting to ${addr%...}"
+                ;;
+            '* Connected to '*)      STAGE="TLS handshake" ;;
+            '* SSL connection using'*) STAGE="sending request" ;;
+            '> POST '*)              STAGE="waiting for model" ;;
+            '< HTTP/'*)
+                addr="${line#* }"
+                addr="${addr%$'\r'}"
+                addr="${addr#* }"
+                STAGE="receiving response (HTTP ${addr%% *})"
+                ;;
+        esac
+    done < "$1"
+}
+
 # Sends $1 as a prompt to model $2, polls a spinner while curl runs in the
 # background, and sets:
 #   REPLY        - raw response body (JSON, or empty on connection failure)
 #   REPLY_STATUS - curl exit status
+#   REPLY_STAGE  - last request phase reached
+#   REPLY_ERROR  - curl's own error message, if any
 fetch_gemini() {
     local prompt="$1" model="$2"
-    local body tmpfile pid status=0 spin i=0
+    local body tmpfile trace pid status=0 spin i=0 began
 
     body=$(jq -n --arg p "$prompt" '{contents:[{parts:[{text:$p}]}]}')
     tmpfile=$(mktemp)
+    trace=$(mktemp)
     spin='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
 
-    curl -sS --max-time 120 \
+    began=$EPOCHREALTIME
+    curl -sS -v --max-time 120 \
         "${GEMINI_API_BASE}/${model}:generateContent?key=${GEMINI_API_KEY}" \
         -H "content-type: application/json" \
-        -d "$body" -o "$tmpfile" &
+        -d "$body" -o "$tmpfile" 2>"$trace" &
     pid=$!
 
-    trap 'kill "$pid" 2>/dev/null; rm -f "$tmpfile"; printf "\r\033[2K"; echo "Cancelled." >&2; exit 130' INT TERM
+    trap 'kill "$pid" 2>/dev/null; trace_stage "$trace"; rm -f "$tmpfile" "$trace"; printf "\r\033[2K"; echo "Cancelled after $(elapsed_seconds "$began" "$EPOCHREALTIME")s at stage: $STAGE." >&2; exit 130' INT TERM
 
     while kill -0 "$pid" 2>/dev/null; do
-        printf "\r\033[2K%s%s%s %sAsking%s %s%s%s..." \
+        trace_stage "$trace"
+        printf "\r\033[2K%s%s%s %s%s%s %s· %s · %ss%s" \
             "$ACCENT" "${spin:i++%${#spin}:1}" "$RESET" \
-            "$DIM" "$RESET" "$BOLD$ACCENT" "$model" "$RESET"
+            "$BOLD$ACCENT" "$model" "$RESET" \
+            "$DIM" "$STAGE" "$(elapsed_seconds "$began" "$EPOCHREALTIME")" "$RESET"
         sleep 0.08
     done
     wait "$pid" || status=$?
@@ -78,5 +108,8 @@ fetch_gemini() {
 
     REPLY=$(cat "$tmpfile")
     REPLY_STATUS=$status
-    rm -f "$tmpfile"
+    trace_stage "$trace"
+    REPLY_STAGE=$STAGE
+    REPLY_ERROR=$(grep '^curl: ' "$trace" || true)
+    rm -f "$tmpfile" "$trace"
 }
