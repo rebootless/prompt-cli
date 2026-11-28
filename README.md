@@ -32,7 +32,7 @@ ask [--model NAME] <text>
 
 ```bash
 ask "explain bash syntax"
-ask --model gemini-2.5-pro "review this diff"
+ask --model gemini-3.8-flash "review this diff"
 ```
 
 ## Structure

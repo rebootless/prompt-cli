@@ -53,7 +53,7 @@ Usage:
 
 Options:
   --model NAME   Override the model for this request (default: $DEFAULT_MODEL)
-                 Examples: gemini-2.5-flash, gemini-2.5-pro, gemini-2.5-flash-lite
+                 Examples: gemini-3.8-flash, gemini-3.1-flash-lite, gemma-4-31b-it
                  Availability depends on your account/region.
 
 API key storage: $KEYS_FILE
@@ -167,13 +167,29 @@ main() {
         exit 1
     fi
 
-    local err_msg
+    local err_msg err_code
     err_msg=$(jq -r '.error.message // empty' <<< "$resp" 2>/dev/null || true)
     if [[ -n "$err_msg" ]]; then
+        err_code=$(jq -r '.error.code // empty' <<< "$resp" 2>/dev/null || true)
         echo "Gemini error. $err_msg" >&2
-        echo "If your key may be invalid, run:" >&2
-        echo "  ask --reset" >&2
-        echo "Or check the model name with --model." >&2
+        case "$err_code" in
+            429)
+                echo "Rate limit or quota reached for $model." >&2
+                echo "Wait and retry, or pick another model with --model." >&2
+                ;;
+            400|401|403)
+                echo "If your key may be invalid, run:" >&2
+                echo "  ask --reset" >&2
+                echo "Or check the model name with --model." >&2
+                ;;
+            404)
+                echo "Check the model name. To list available models, run:" >&2
+                echo "  ask --models" >&2
+                ;;
+            500|503)
+                echo "Server-side error. Retry later, or pick another model with --model." >&2
+                ;;
+        esac
         exit 1
     fi
 
@@ -199,7 +215,12 @@ main() {
     (( width > 120 )) && width=120
     (( width < 60 )) && width=60
 
-    box_top "Gemini · ${model}" "$width"
+    # The API may serve a different model than requested (redirects),
+    # so label the response with the one that actually answered.
+    local served_model
+    served_model=$(jq -r '.modelVersion // empty' <<< "$resp")
+
+    box_top "Gemini · ${served_model:-$model}" "$width"
     printf '%s\n' "$text" | render_markdown $((width - 4)) | sed "s/^/${ACCENT}│${RESET} /"
 
     local pt ct tt th elapsed info

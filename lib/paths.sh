@@ -19,4 +19,4 @@ BASHRC="$HOME/.bashrc"
 # Gemini API
 GEMINI_KEY_URL="https://aistudio.google.com/app/apikey"
 GEMINI_API_BASE="https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_MODEL="gemini-2.5-flash"
+DEFAULT_MODEL="gemini-3.5-flash-lite"
