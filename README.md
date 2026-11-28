@@ -25,7 +25,11 @@ If you need an agent that edits files, runs shell commands, or keeps chat contex
 ### Syntax
 
 ```bash
-ask [--model NAME] <text>
+ask [--model NAME] <text>      Send <text> as a prompt and print the response
+ask --models                   List models that support generateContent
+ask --setup                    Enter the API key (only if not set yet)
+ask --reset                    Clear the stored API key and enter a new one
+ask --help                     Show this help
 ```
 
 ### Examples
